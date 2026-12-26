@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>False-Done Check</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f4ee;color:#142f2a;font:17px/1.45 system-ui;margin:0 auto;padding:24px 16px;max-width:620px}
+h1,h2{letter-spacing:-.04em;line-height:1.12;margin:12px 0}small,strong{color:#126454}label{display:block;font-weight:600;margin:15px 0 4px}
+select,input,button,a{display:block;width:100%;padding:12px;border:1px solid #aac0b8;background:white;border-radius:9px;color:inherit;font:inherit;margin:5px 0}
+button,a{background:#105847;color:white;text-align:center;text-decoration:none;cursor:pointer;margin-top:14px;font-weight:600}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}select{min-width:0}
+article,aside{background:white;border-radius:16px;padding:18px;margin:16px 0}aside{background:#def1e6}output{font:bold 44px system-ui}li{margin-bottom:9px}p{overflow-wrap:anywhere}
+</style>
+<main>
+<small>01 / 02 · Under a minute · No signup</small>
+<h1>False-Done Check</h1>
+When an agent says “done,” what still slips through?
+<form id="quiz">
+<label for="agent">1. Coding agent</label>
+<select id="agent" required><option value="">Choose agent</option><option>Claude Code</option><option>Codex</option><option>Cursor</option><option>Other</option></select>
+<label for="failure">2. What slipped through?</label>
+<select id="failure" required><option value="">Choose failure</option><option>Broken user flow</option><option>Wrong saved data</option><option>Regression</option><option>Deployment failure</option><option>Other / missed requirement</option></select>
+<label for="check">3. What checked it before acceptance?</label>
+<select id="check" required><option value="">Strongest check</option><option>Agent claim only</option><option>Human diff review</option><option>Unit tests / build</option><option>Manual flow replay</option><option>Automated flow test</option></select>
+<label for="freq">4. How often, and who pays for rework?</label>
+<div class="row"><select id="freq" required><option value="">Frequency</option><option>Once</option><option>Monthly</option><option>Weekly</option><option>Daily</option></select>
+<select id="payer" aria-label="Who pays" required><option value="">Who pays?</option><option>Solo</option><option>Team 2+</option><option>Client</option></select></div>
+<label for="note">Expected vs actual · optional</label>
+<input id="note" maxlength="160" placeholder="Expected saved cart, got empty cart">
+<small>Redact private details. This line stays here.</small>
+<button>Check my risk →</button>
+</form>
+<section id="result" hidden tabindex="-1">
+<article><small>02 / 02 · FALSE-DONE RISK</small><br><output id="score"></output> / 100
+<h2 id="band"></h2><small>Rule of thumb, not a probability. Checks contribute up to 50 points, frequency 30 and failure type 20.</small>
+<h3 id="title"></h3><ol id="card"></ol><p id="local"></p>
+<strong>Cheapest next action</strong><p id="action"></p>
+<button id="share">Copy result link · choices only</button></article>
+<aside><h2>Who fixes the miss?</h2>How many hours did the last fix cost, and who can approve a better check?
+<p id="draft"></p><div id="links"></div></aside>
+</section></main>
+<script>const config={reebu_email:"",self_serve_offer_url:""}</script>
+<script>
+const $=id=>document.getElementById(id), q=new URLSearchParams(location.search)
+const src=/^[\w.-]{1,100}$/.test(q.get('src')||'')?q.get('src'):'direct'
+const utms=Object.fromEntries([...q].filter(([k,v])=>/^utm_[a-z_]{1,32}$/.test(k)&&v.length<=200))
+const session_id=sessionStorage.fd ||= [...crypto.getRandomValues(new Uint32Array(4))].join('-')
+function track(){}
+const fields=['agent','failure','check','freq','payer'].map($)
+function diagnose([a,f,c,r,p]){
+ const score=[18,20,15,17,10][f]+[50,35,24,12,0][c]+[0,10,20,30][r]
+ return {score,band:score<35?'Mostly covered':score<65?'Gaps likely':'High false-done risk',sprint:score>=35&&p>0}
+}
+const flows=[
+ ['Start as a fresh user and repeat the failed journey.','Confirm the final screen and resulting account state.'],
+ ['Save a known value, sign out and reopen the record.','Compare every saved field with the input.'],
+ ['Run the previously working case on both revisions.','Compare outputs and confirm the new case also passes.'],
+ ['Deploy the built artifact to clean staging.','Check the version and complete one real request.'],
+ ['Turn the missed requirement into one concrete example.','Compare the observed output with the agreed result.']]
+let started=false
+function start(){if(!started){track('tool_started');started=true}}
+$('quiz').oninput=()=>{start();$('result').hidden=true;history.replaceState(null,'',location.pathname+location.search)}
+function link(parent,label,url,reply=false){
+ const el=document.createElement('a')
+ el.textContent=label;el.href=url
+ if(reply)el.onclick=()=>track('reply_opened')
+ $(parent).append(el)
+}
+function show(){
+ const ids=fields.map(el=>el.selectedIndex-1),[a,f,c,r,p]=ids
+ const {score,band,sprint}=diagnose(ids)
+ history.replaceState(null,'','#v1-'+ids.join(''))
+ $('score').textContent=score;$('band').textContent=band
+ $('title').textContent=fields[0].value+' acceptance card · '+fields[1].value
+ $('card').innerHTML=''
+ for(const line of [...flows[f],'Attach the revision and observed result. Reject any mismatch.']){
+ const li=document.createElement('li');li.textContent=line;$('card').append(li)}
+ $('local').textContent=$('note').value
+ $('action').textContent=c===4?'Add the missed case to the existing test. Confirm it fails on the old revision.':c===3&&r>1?'Automate just this repeated replay using your current test runner.':'Run this card once yourself before merging. No purchase needed.'
+ const draft='False-Done '+score+'/100 · '+fields.map(x=>x.value).join(' / ')+'. Last fix took ___ hours. Approver ___.' 
+ $('draft').textContent=draft
+ const enc=encodeURIComponent(draft)
+ $('links').innerHTML=''
+ if(src==='x'){
+ link('links',config.x_post_id?'Reply on X':'Compose on X','https://twitter.com/intent/tweet?text='+enc+(config.x_post_id?'&in_reply_to='+config.x_post_id:''),true)
+ if(config.x_user_id)link('links','DM on X','https://twitter.com/messages/compose?recipient_id='+config.x_user_id+'&text='+enc,true)
+ }else{
+ const b=document.createElement('button');b.textContent='Copy reply for original thread'
+ b.onclick=async()=>{await navigator.clipboard.writeText(draft);b.textContent='Copied';track('reply_opened')}
+ $('links').append(b)
+ if(config.thread_url)link('links','Open thread',config.thread_url,true)
+ }
+ $('result').hidden=false;$('result').focus()
+}
+$('share').onclick=async()=>{await navigator.clipboard.writeText(location.origin+location.pathname+location.hash);$('share').textContent='Link copied'}
+$('quiz').onsubmit=e=>{e.preventDefault();start();show();track('tool_completed')}
+if(/^#v1-[0-3][0-4][0-4][0-3][0-2]$/.test(location.hash)){
+ fields.forEach((el,i)=>el.selectedIndex=Number(location.hash[i+4])+1);show()
+}
+</script></html>

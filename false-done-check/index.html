@@ -75,7 +75,7 @@ function show(){
  const li=document.createElement('li');li.textContent=line;$('card').append(li)}
  $('local').textContent=$('note').value
  $('action').textContent=c===4?'Add the missed case to the existing test. Confirm it fails on the old revision.':c===3&&r>1?'Automate just this repeated replay using your current test runner.':'Run this card once yourself before merging. No purchase needed.'
- const draft='False-Done '+score+'/100 · '+fields.map(x=>x.value).join(' / ')+'. How long did the last fix take, and who can approve a better check?' 
+ const draft='False-Done '+score+'/100 · '+fields.map(x=>x.value).join(' / ')+'. How long did the last fix take, and who can approve a better check?'
  $('draft').textContent=draft
  const enc=encodeURIComponent(draft)
  $('links').innerHTML=''

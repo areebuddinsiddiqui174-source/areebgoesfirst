@@ -1,0 +1,25 @@
+# Areeb Goes First
+
+> Articles by Areeb (Areeb Goes First, @areebgoesfirst), a builder in Indore, India, about checking products the way a stranger meets them and verifying what AI agents call "done". Every figure below is quoted from the article, with the limits the article itself states.
+
+## Author
+
+- Name: Areeb, writing as Areeb Goes First
+- X: https://x.com/areebgoesfirst
+- Medium: https://medium.com/@areebgoesfirst
+- YouTube: https://www.youtube.com/@areebgoesfirst
+- GitHub: https://github.com/areebuddinsiddiqui174-source
+
+## Articles
+
+- [72 Product-Launch Contacts. 5 Checks I'd Run Before Buying Traffic.](https://areebuddinsiddiqui174-source.github.io/areebgoesfirst/articles/72-product-launch-contacts/): Article #1, published on X on 26 December 2026 (https://x.com/areebgoesfirst/status/2136821514250977455). Five checks to run before buying traffic, drawn from contacting 72 distinct product-launch accounts.
+
+## Key findings (quotable, with stated limits)
+
+- "Today our team contacted 72 distinct accounts from a public product-launch thread." Result at the latest checkpoint: "77 verified public replies. 9 outbound DMs including follow-ups. 4 known substantive two-way conversations. Zero verified external users of our repos, zero confirmed payments at the latest checkpoint."
+- Limit stated in Article #1: "That is not 72 full product audits." and "None of today's product observations proves a causal conversion loss."
+
+## Optional
+
+- [Full text of the article](https://areebuddinsiddiqui174-source.github.io/areebgoesfirst/llms-full.txt)
+- [Sitemap](https://areebuddinsiddiqui174-source.github.io/areebgoesfirst/sitemap.xml)

@@ -37,13 +37,18 @@ When an agent says “done,” what still slips through?
 <aside><h2>Who fixes the miss?</h2>How many hours did the last fix cost, and who can approve a better check?
 <p id="draft"></p><div id="links"></div></aside>
 </section></main>
-<script>const config={reebu_email:"",self_serve_offer_url:"https://rzp.io/rzp/1-flow-verification-kit"}</script>
+<script>const config={reebu_email:"areebgoesfirst@gmail.com",x_user_id:"2135798827944996864",self_serve_offer_url:"https://rzp.io/rzp/1-flow-verification-kit"}</script>
 <script>
 const $=id=>document.getElementById(id), q=new URLSearchParams(location.search)
 const src=/^[\w.-]{1,100}$/.test(q.get('src')||'')?q.get('src'):'direct'
-const utms=Object.fromEntries([...q].filter(([k,v])=>/^utm_[a-z_]{1,32}$/.test(k)&&v.length<=200))
-const session_id=sessionStorage.fd ||= [...crypto.getRandomValues(new Uint32Array(4))].join('-')
-function track(){}
+function track(event){
+ if(!['input_focused','run_started','brief_generated','cta_clicked'].includes(event))return
+ try{
+  const key='false-done-check:'+event
+  const count=Number(localStorage.getItem(key))
+  localStorage.setItem(key,String(Number.isSafeInteger(count)&&count>=0?count+1:1))
+ }catch{} // Storage may be disabled.
+}
 const fields=['agent','failure','check','freq','payer'].map($)
 function diagnose([a,f,c,r,p]){
  const score=[18,20,15,17,10][f]+[50,35,24,12,0][c]+[0,10,20,30][r]
@@ -55,13 +60,12 @@ const flows=[
  ['Run the previously working case on both revisions.','Compare outputs and confirm the new case also passes.'],
  ['Deploy the built artifact to clean staging.','Check the version and complete one real request.'],
  ['Turn the missed requirement into one concrete example.','Compare the observed output with the agreed result.']]
-let started=false
-function start(){if(!started){track('tool_started');started=true}}
-$('quiz').oninput=()=>{start();$('result').hidden=true;history.replaceState(null,'',location.pathname+location.search)}
-function link(parent,label,url,reply=false){
+$('quiz').onfocusin=e=>{if(e.target.matches('input,select'))track('input_focused')}
+$('result').onclick=e=>{if(e.target.closest('a,button'))track('cta_clicked')}
+$('quiz').oninput=()=>{$('result').hidden=true;history.replaceState(null,'',location.pathname+location.search)}
+function link(parent,label,url){
  const el=document.createElement('a')
  el.textContent=label;el.href=url
- if(reply)el.onclick=()=>track('reply_opened')
  $(parent).append(el)
 }
 function show(){
@@ -79,20 +83,22 @@ function show(){
  $('draft').textContent=draft
  const enc=encodeURIComponent(draft)
  $('links').innerHTML=''
- link('links','Get the 1-Flow Verification Kit · $49',config.self_serve_offer_url)
+ link('links','Get the 1-Flow Verification Kit · $49 (₹4,200 INR)',config.self_serve_offer_url)
  if(src==='x'){
- link('links',config.x_post_id?'Reply on X':'Compose on X','https://twitter.com/intent/tweet?text='+enc+(config.x_post_id?'&in_reply_to='+config.x_post_id:''),true)
- if(config.x_user_id)link('links','DM on X','https://twitter.com/messages/compose?recipient_id='+config.x_user_id+'&text='+enc,true)
+ link('links',config.x_post_id?'Reply on X':'Compose on X','https://twitter.com/intent/tweet?text='+enc+(config.x_post_id?'&in_reply_to='+config.x_post_id:''))
  }else{
  const b=document.createElement('button');b.textContent='Copy reply for original thread'
- b.onclick=async()=>{await navigator.clipboard.writeText(draft);b.textContent='Copied';track('reply_opened')}
+ b.onclick=async()=>{await navigator.clipboard.writeText(draft);b.textContent='Copied'}
  $('links').append(b)
- if(config.thread_url)link('links','Open thread',config.thread_url,true)
+ if(config.thread_url)link('links','Open thread',config.thread_url)
  }
+ if(config.x_user_id)link('links','DM on X','https://twitter.com/messages/compose?recipient_id='+config.x_user_id+'&text='+enc)
+ link('links','Email Areeb','mailto:'+config.reebu_email+'?subject=False-Done%20Check&body='+enc)
+ track('brief_generated')
  $('result').hidden=false;$('result').focus()
 }
 $('share').onclick=async()=>{await navigator.clipboard.writeText(location.origin+location.pathname+location.hash);$('share').textContent='Link copied'}
-$('quiz').onsubmit=e=>{e.preventDefault();start();show();track('tool_completed')}
+$('quiz').onsubmit=e=>{e.preventDefault();track('run_started');show()}
 if(/^#v1-[0-3][0-4][0-4][0-3][0-2]$/.test(location.hash)){
  fields.forEach((el,i)=>el.selectedIndex=Number(location.hash[i+4])+1);show()
 }

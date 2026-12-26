@@ -24,7 +24,7 @@ When an agent says “done,” what still slips through?
 <div class="row"><select id="freq" required><option value="">Frequency</option><option>Once</option><option>Monthly</option><option>Weekly</option><option>Daily</option></select>
 <select id="payer" aria-label="Who pays" required><option value="">Who pays?</option><option>Solo</option><option>Team 2+</option><option>Client</option></select></div>
 <label for="note">Expected vs actual · optional</label>
-<input id="note" maxlength="160" placeholder="Expected saved cart, got empty cart">
+<input id="note" maxlength="160">
 <small>Redact private details. This line stays here.</small>
 <button>Check my risk →</button>
 </form>
@@ -37,7 +37,7 @@ When an agent says “done,” what still slips through?
 <aside><h2>Who fixes the miss?</h2>How many hours did the last fix cost, and who can approve a better check?
 <p id="draft"></p><div id="links"></div></aside>
 </section></main>
-<script>const config={reebu_email:"",self_serve_offer_url:""}</script>
+<script>const config={reebu_email:"",self_serve_offer_url:"https://rzp.io/rzp/hE7NtgW"}</script>
 <script>
 const $=id=>document.getElementById(id), q=new URLSearchParams(location.search)
 const src=/^[\w.-]{1,100}$/.test(q.get('src')||'')?q.get('src'):'direct'
@@ -75,10 +75,11 @@ function show(){
  const li=document.createElement('li');li.textContent=line;$('card').append(li)}
  $('local').textContent=$('note').value
  $('action').textContent=c===4?'Add the missed case to the existing test. Confirm it fails on the old revision.':c===3&&r>1?'Automate just this repeated replay using your current test runner.':'Run this card once yourself before merging. No purchase needed.'
- const draft='False-Done '+score+'/100 · '+fields.map(x=>x.value).join(' / ')+'. Last fix took ___ hours. Approver ___.' 
+ const draft='False-Done '+score+'/100 · '+fields.map(x=>x.value).join(' / ')+'. How long did the last fix take, and who can approve a better check?' 
  $('draft').textContent=draft
  const enc=encodeURIComponent(draft)
  $('links').innerHTML=''
+ link('links','Get the 1-Flow Verification Kit · $49',config.self_serve_offer_url)
  if(src==='x'){
  link('links',config.x_post_id?'Reply on X':'Compose on X','https://twitter.com/intent/tweet?text='+enc+(config.x_post_id?'&in_reply_to='+config.x_post_id:''),true)
  if(config.x_user_id)link('links','DM on X','https://twitter.com/messages/compose?recipient_id='+config.x_user_id+'&text='+enc,true)

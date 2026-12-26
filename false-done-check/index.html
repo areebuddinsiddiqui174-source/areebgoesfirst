@@ -8,11 +8,15 @@ select,input,button,a{display:block;width:100%;padding:12px;border:1px solid #aa
 button,a{background:#105847;color:white;text-align:center;text-decoration:none;cursor:pointer;margin-top:14px;font-weight:600}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}select{min-width:0}
 article,aside{background:white;border-radius:16px;padding:18px;margin:16px 0}aside{background:#def1e6}output{font:bold 44px system-ui}li{margin-bottom:9px}p{overflow-wrap:anywhere}
+.sub{margin:8px 0 14px;color:#27453e}
+.ghost{background:white;color:#105847;border:1.5px solid #105847}
+.inline-cta{display:inline;width:auto;padding:0;border:0;background:none;color:#126454;text-decoration:underline;margin:0;font-weight:600}
+.receipt-preview{background:#f5f4ee;border:1px solid #cddbd5;border-radius:10px;padding:12px;font:13.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;margin:12px 0 6px}
 </style>
 <main>
-<small>01 / 02 · Under a minute · No signup</small>
-<h1>False-Done Check</h1>
-When an agent says “done,” what still slips through?
+<small>01 / 02 · 60-second check · No signup</small>
+<h1>Your AI agent said “done.” Did it actually work?</h1>
+<p class="sub">Stop shipping bugs your agent swore were fixed. Score your risk in 60 seconds, copy a Slack receipt for your team, or grab the $49 (₹4,200 INR) 1-Flow Kit and stop the next miss in 3 minutes.</p>
 <form id="quiz">
 <label for="agent">1. Coding agent</label>
 <select id="agent" required><option value="">Choose agent</option><option>Claude Code</option><option>Codex</option><option>Cursor</option><option>Other</option></select>
@@ -24,30 +28,43 @@ When an agent says “done,” what still slips through?
 <div class="row"><select id="freq" required><option value="">Frequency</option><option>Once</option><option>Monthly</option><option>Weekly</option><option>Daily</option></select>
 <select id="payer" aria-label="Who pays" required><option value="">Who pays?</option><option>Solo</option><option>Team 2+</option><option>Client</option></select></div>
 <label for="note">Expected vs actual · optional</label>
-<input id="note" maxlength="160">
-<small>Redact private details. This line stays here.</small>
-<button>Check my risk →</button>
+<input id="note" maxlength="160" placeholder="e.g. Agent said checkout passed, but orders saved with $0">
+<small>Redact private details. Stays in your browser.</small>
+<button>Get my risk score &amp; Slack receipt →</button>
+<small>Already got burned today? <a class="inline-cta" id="topKit" href="https://rzp.io/rzp/1-flow-verification-kit">Skip to the $49 (₹4,200 INR) 1-Flow Kit →</a></small>
 </form>
 <section id="result" hidden tabindex="-1">
 <article><small>02 / 02 · FALSE-DONE RISK</small><br><output id="score"></output> / 100
-<h2 id="band"></h2><small>Rule of thumb, not a probability. Checks contribute up to 50 points, frequency 30 and failure type 20.</small>
+<h2 id="band"></h2><small>Rule of thumb, not a probability. Checks add up to 50 points, frequency 30, failure type 20.</small>
 <h3 id="title"></h3><ol id="card"></ol><p id="local"></p>
 <strong>Cheapest next action</strong><p id="action"></p>
-<button id="share">Copy result link · choices only</button></article>
-<aside><h2>Who fixes the miss?</h2>How many hours did the last fix cost, and who can approve a better check?
+<strong>Paste this in Slack or team chat</strong>
+<pre id="receiptBox" class="receipt-preview"></pre>
+<button id="copyReceipt">Copy Slack Failure Receipt</button>
+<button id="share" class="ghost">Copy result link only</button></article>
+<aside><h2>Stop the next false-done in 3 minutes</h2>
+<p>Don't wait for the next broken deploy. Drop in the 1-Flow Verification Kit ($49 / ₹4,200 INR) to catch this exact miss before merge — or send your receipt to Areeb.</p>
 <p id="draft"></p><div id="links"></div></aside>
 </section></main>
 <script>const config={reebu_email:"areebgoesfirst@gmail.com",x_user_id:"2135798827944996864",self_serve_offer_url:"https://rzp.io/rzp/1-flow-verification-kit"}</script>
 <script>
 const $=id=>document.getElementById(id), q=new URLSearchParams(location.search)
+const TOOL_URL='https://areebuddinsiddiqui174-source.github.io/areebgoesfirst/false-done-check/'
 const src=/^[\w.-]{1,100}$/.test(q.get('src')||'')?q.get('src'):'direct'
 function track(event){
- if(!['input_focused','run_started','brief_generated','cta_clicked'].includes(event))return
+ if(!['input_focused','run_started','brief_generated','cta_clicked','receipt_copied'].includes(event))return
  try{
   const key='false-done-check:'+event
   const count=Number(localStorage.getItem(key))
   localStorage.setItem(key,String(Number.isSafeInteger(count)&&count>=0?count+1:1))
  }catch{} // Storage may be disabled.
+}
+async function copyText(text){
+ try{await navigator.clipboard.writeText(text);return true}catch{}
+ try{
+  const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0'
+  document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok
+ }catch{return false}
 }
 const fields=['agent','failure','check','freq','payer'].map($)
 function diagnose([a,f,c,r,p]){
@@ -61,43 +78,70 @@ const flows=[
  ['Deploy the built artifact to clean staging.','Check the version and complete one real request.'],
  ['Turn the missed requirement into one concrete example.','Compare the observed output with the agreed result.']]
 $('quiz').onfocusin=e=>{if(e.target.matches('input,select'))track('input_focused')}
+$('topKit').onclick=()=>track('cta_clicked')
 $('result').onclick=e=>{if(e.target.closest('a,button'))track('cta_clicked')}
 $('quiz').oninput=()=>{$('result').hidden=true;history.replaceState(null,'',location.pathname+location.search)}
-function link(parent,label,url){
+function link(parent,label,url,cls){
  const el=document.createElement('a')
- el.textContent=label;el.href=url
+ el.textContent=label;el.href=url;if(cls)el.className=cls
  $(parent).append(el)
 }
+let latestReceipt=''
 function show(){
  const ids=fields.map(el=>el.selectedIndex-1),[a,f,c,r,p]=ids
  const {score,band,sprint}=diagnose(ids)
- history.replaceState(null,'','#v1-'+ids.join(''))
+ const hash='#v1-'+ids.join('')
+ history.replaceState(null,'',hash)
  $('score').textContent=score;$('band').textContent=band
  $('title').textContent=fields[0].value+' acceptance card · '+fields[1].value
  $('card').innerHTML=''
  for(const line of [...flows[f],'Attach the revision and observed result. Reject any mismatch.']){
- const li=document.createElement('li');li.textContent=line;$('card').append(li)}
- $('local').textContent=$('note').value
- $('action').textContent=c===4?'Add the missed case to the existing test. Confirm it fails on the old revision.':c===3&&r>1?'Automate just this repeated replay using your current test runner.':'Run this card once yourself before merging. No purchase needed.'
+  const li=document.createElement('li');li.textContent=line;$('card').append(li)
+ }
+ const note=$('note').value.trim()
+ $('local').textContent=note
+ const action=c===4?'Add the missed case to the existing test. Confirm it fails on the old revision.':c===3&&r>1?'Automate just this repeated replay using your current test runner.':'Run this card once yourself before merging. No purchase needed.'
+ $('action').textContent=action
+ const shareUrl=TOOL_URL+hash
+ latestReceipt=[
+  `*False-Done Failure Receipt — ${score}/100 (${band})*`,
+  `• Agent: ${fields[0].value} | Miss: ${fields[1].value}`,
+  `• Checked by: ${fields[2].value} | Hits: ${fields[3].value} (${fields[4].value})`,
+  ...(note?[`• What broke: ${note}`]:[]),
+  `• Missing check: ${flows[f][0]} ${flows[f][1]}`,
+  `• Next move: ${action}`,
+  `Check your own flow in 60s (no signup): ${shareUrl}`
+ ].join('\n')
+ $('receiptBox').textContent=latestReceipt
+ $('copyReceipt').textContent='Copy Slack Failure Receipt'
  const draft='False-Done '+score+'/100 · '+fields.map(x=>x.value).join(' / ')+'. How long did the last fix take, and who can approve a better check?'
  $('draft').textContent=draft
  const enc=encodeURIComponent(draft)
  $('links').innerHTML=''
- link('links','Get the 1-Flow Verification Kit · $49 (₹4,200 INR)',config.self_serve_offer_url)
+ link('links','Fix this in 3 min · 1-Flow Kit ($49 / ₹4,200 INR)',config.self_serve_offer_url)
  if(src==='x'){
- link('links',config.x_post_id?'Reply on X':'Compose on X','https://twitter.com/intent/tweet?text='+enc+(config.x_post_id?'&in_reply_to='+config.x_post_id:''))
+  link('links',config.x_post_id?'Reply on X':'Post receipt on X','https://twitter.com/intent/tweet?text='+encodeURIComponent(latestReceipt)+(config.x_post_id?'&in_reply_to='+config.x_post_id:''),'ghost')
  }else{
- const b=document.createElement('button');b.textContent='Copy reply for original thread'
- b.onclick=async()=>{await navigator.clipboard.writeText(draft);b.textContent='Copied'}
- $('links').append(b)
- if(config.thread_url)link('links','Open thread',config.thread_url)
+  const b=document.createElement('button');b.className='ghost';b.textContent='Copy reply for original thread'
+  b.onclick=async()=>{if(await copyText(draft))b.textContent='Copied'}
+  $('links').append(b)
+  if(config.thread_url)link('links','Open thread',config.thread_url,'ghost')
  }
- if(config.x_user_id)link('links','DM on X','https://twitter.com/messages/compose?recipient_id='+config.x_user_id+'&text='+enc)
- link('links','Email Areeb','mailto:'+config.reebu_email+'?subject=False-Done%20Check&body='+enc)
+ if(config.x_user_id)link('links','DM Areeb on X','https://twitter.com/messages/compose?recipient_id='+config.x_user_id+'&text='+enc,'ghost')
+ link('links','Email Areeb','mailto:'+config.reebu_email+'?subject=False-Done%20Check&body='+enc,'ghost')
  track('brief_generated')
  $('result').hidden=false;$('result').focus()
 }
-$('share').onclick=async()=>{await navigator.clipboard.writeText(location.origin+location.pathname+location.hash);$('share').textContent='Link copied'}
+$('copyReceipt').onclick=async()=>{
+ if(!latestReceipt)return
+ const ok=await copyText(latestReceipt)
+ track('receipt_copied')
+ $('copyReceipt').textContent=ok?'Copied — paste in Slack or #eng':'Select receipt above to copy'
+}
+$('share').onclick=async()=>{
+ const ok=await copyText(TOOL_URL+location.hash)
+ $('share').textContent=ok?'Link copied':'Copy failed'
+}
 $('quiz').onsubmit=e=>{e.preventDefault();track('run_started');show()}
 if(/^#v1-[0-3][0-4][0-4][0-3][0-2]$/.test(location.hash)){
  fields.forEach((el,i)=>el.selectedIndex=Number(location.hash[i+4])+1);show()

@@ -15,6 +15,7 @@ article,aside{background:white;border-radius:16px;padding:18px;margin:16px 0}asi
 </style>
 <main>
 <small>01 / 02 · 60-second check · No signup</small>
+<p><strong>Series A–C CTOs · Verification Sprint · $10K–$25K</strong><br>Pick one release-critical flow. We reproduce failures, add automated checks and hand your team a repeatable release gate. <a class="inline-cta" href="mailto:areebgoesfirst@gmail.com?subject=Verification%20Sprint&body=Our%20critical%20flow%20is%20">Scope a sprint with Areeb →</a></p>
 <h1>Your AI agent said “done.” Did it actually work?</h1>
 <p class="sub">Stop shipping bugs your agent swore were fixed. Score your risk in 60 seconds, copy a Slack receipt for your team, or grab the $49 (₹4,200 INR) 1-Flow Kit and stop the next miss in 3 minutes.</p>
 <form id="quiz">
@@ -51,6 +52,12 @@ article,aside{background:white;border-radius:16px;padding:18px;margin:16px 0}asi
 const $=id=>document.getElementById(id), q=new URLSearchParams(location.search)
 const TOOL_URL='https://areebuddinsiddiqui174-source.github.io/areebgoesfirst/false-done-check/'
 const src=/^[\w.-]{1,100}$/.test(q.get('src')||'')?q.get('src'):'direct'
+if(navigator.doNotTrack!=='1' && !navigator.globalPrivacyControl){
+ const hit=new Image()
+ hit.referrerPolicy='no-referrer'
+ hit.src='https://hitscounter.dev/api/hit?url='+encodeURIComponent(location.origin+location.pathname+'?src='+src)
+}
+
 function track(event){
  if(!['input_focused','run_started','brief_generated','cta_clicked','receipt_copied'].includes(event))return
  try{

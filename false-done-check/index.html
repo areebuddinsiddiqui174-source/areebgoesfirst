@@ -36,7 +36,7 @@ header {
 nav { font: 500 13px/2 'Manrope', sans-serif; letter-spacing: normal }
 nav a { text-decoration: none }
 a, .inline-cta { color: inherit; text-underline-offset: 3px }
-a:hover, .inline-cta:hover { color: var(--accent); text-decoration: underline }
+
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
 main {
   display: grid;
@@ -58,14 +58,14 @@ h3 { font-size: 1em; margin: 18px 0 8px }
 strong, h3 { font-weight: 600 }
 .sub, small, footer { color: var(--muted) }
 .example {
-  margin: 22px 0 26px;
+  margin: 22px 0 6px;
   padding: 14px 16px;
   background: #EFE7D8;
   border-left: 2px solid var(--accent);
   font: 400 12.5px/1.6 var(--mono);
 }
 label { display: block; margin: 18px 0 6px; font-size: 13px; font-weight: 600 }
-.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px }
 select, input {
   appearance: none;
   width: 100%;
@@ -73,6 +73,7 @@ select, input {
   color: var(--ink);
   background: var(--surface);
   border: 1px solid #C5B9A6;
+  border-bottom-color: var(--muted);
   border-radius: 3px;
   padding: 12px 14px;
   font: 500 15px/1.4 'Manrope', sans-serif;
@@ -83,8 +84,8 @@ select {
   background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23171411' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 14px center;
 }
 select:invalid, input::placeholder { color: var(--muted) }
-select:hover, input:hover { border-color: var(--ink) }
-select:focus, input:focus { border-color: var(--accent); outline: 2px solid #8F341E44; outline-offset: 0 }
+
+select:focus, input:focus { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px }
 small { display: block; font-size: 12.5px; margin-top: 8px }
 button:not(.inline-cta), a.ghost {
   width: 100%;
@@ -101,7 +102,7 @@ button:not(.inline-cta), a.ghost {
 }
 button.ghost:not(.inline-cta), a.ghost { background: transparent; color: var(--ink) }
 a.ghost { display: block }
-button:not(.inline-cta):enabled:hover, a.ghost:hover { background: var(--muted); color: var(--surface) }
+
 button:enabled:active, a:active { opacity: .76 }
 button:not(.inline-cta):disabled { opacity: .65; cursor: wait }
 .inline-cta { background: none; padding: 0; border: 0; font: inherit; cursor: pointer; text-decoration: underline }
@@ -112,23 +113,62 @@ ul, ol { padding-left: 19px; margin: 8px 0 22px }
 ul { font-size: 14px }
 li + li { margin-top: 8px }
 #kitStatus { margin: 12px 0 }
-#kitCheckout small, aside { border-top: 1px solid var(--rule); margin-top: 18px; padding-top: 16px }
+#kitCheckout small, details { border-top: 1px solid var(--rule); margin-top: 18px; padding-top: 16px }
 #result { margin-top: 32px; scroll-margin: 24px }
 #score { display: inline-block; background: var(--ink); color: var(--surface); font: 500 22px var(--mono); padding: 4px 10px; margin-top: 10px }
 #receiptBox { white-space: pre-wrap; font: 400 13px/1.6 var(--mono); padding: 16px; background: var(--paper); border: 1px solid var(--rule) }
 footer { border-top: 1px solid var(--rule); padding: 28px 24px 56px; font-size: 14px }
+.skip { position: absolute; left: 12px; top: 12px; padding: 10px; background: var(--surface); z-index: 1 }
+.skip:not(:focus) { clip-path: inset(100%) }
+h1 span:last-child { display: block; text-wrap: pretty }
+#quiz > .row:first-child { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) }
+@media (max-width: 540px) {
+  #quiz > .row:first-child { grid-template-columns: minmax(0, 1fr) }
+}
+.example figcaption { color: var(--muted) }
+dl { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 8px 0 }
+dl div { display: flex; align-items: baseline; gap: 8px }
+dd { font-weight: 500; margin: 0; font-size: 15px }
+#kitStatus:empty, #kitBuy:enabled ~ .fallback, #kitStatus:not(:empty) + .fallback { display: none }
+.summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 16px; border-bottom: 1px solid var(--rule) }
+.summary h2 { margin: 4px 0 0 }
+.summary > div:last-child { font: 500 13px var(--mono); white-space: nowrap }
+.summary #score { margin: 0 }
+summary { cursor: pointer; font-weight: 600; padding: 6px 0 }
+#receiptBox { overflow-wrap: anywhere }
+#topKit { min-height: 32px }
+@media (hover: hover) and (pointer: fine) {
+  a:hover, .inline-cta:hover, summary:hover { color: var(--accent); text-decoration: underline }
+  select:enabled:hover:not(:focus), input:hover:not(:focus) { border-color: var(--ink) }
+  button:not(.inline-cta):enabled:hover, a.ghost:hover { background: var(--muted); color: var(--surface) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root { --ease-out: cubic-bezier(.23, 1, .32, 1) }
+  button, a.ghost { transition: transform 160ms var(--ease-out) }
+  button:enabled:active:not(:focus-visible), a.ghost:active:not(:focus-visible) { transform: scale(.97) }
+  #result:not(:focus-visible) .summary { transition: transform 200ms var(--ease-out), opacity 200ms ease }
+  @starting-style {
+    #result:not(:focus-visible) .summary { transform: translateY(5px); opacity: .65 }
+  }
+}
+@media (max-width: 1100px) {
+  dl { display: grid }
+  dl div { justify-content: space-between }
+}
 @media (max-width: 899px) {
   main { grid-template-columns: minmax(0, 1fr); max-width: 680px }
   #kitCheckout { position: static }
 }
 @media (max-width: 540px) {
   header > div { text-wrap: balance }
+  select, input { font-size: 16px }
   nav { gap: 0 16px }
-  .row { grid-template-columns: 1fr }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 0 }
   #result { padding: 16px }
 }
 </style>
 <body>
+<a class="skip" href="#agent">Skip to free diagnostic</a>
 <header>
   <div>AREEB UDDIN SIDDIQUI · AREEB GOES FIRST</div>
   <nav>
@@ -139,39 +179,54 @@ footer { border-top: 1px solid var(--rule); padding: 28px 24px 56px; font-size: 
 </header>
 <main>
 <div>
-  <div class="kicker">FALSE-DONE DIAGNOSTIC</div>
-  <h1>Your coding agent said "done." Check whether it actually verified the flow.</h1>
+  <div class="kicker">FALSE-DONE DIAGNOSTIC · FREE</div>
+  <h1>Your coding agent said "done." <span>Check whether it actually verified the flow.</span></h1>
   <p class="sub">Built by Areeb Uddin Siddiqui after watching autonomous coding agents report green builds while real checkout, auth, and webhook paths were still broken. Score one failure in under a minute and generate a plain-text receipt your team can paste into Slack.</p>
-  <p class="example">Example from our own ops: 82/82 unit tests passed while the live checkout endpoint returned HTTP 502 because a secret guard failed closed.</p>
+  <figure class="example">
+    <figcaption>Example from our own ops</figcaption>
+    <dl>
+      <div><dt>Unit tests</dt><dd>82/82 passed</dd></div>
+      <div><dt>Live checkout</dt><dd>HTTP 502</dd></div>
+    </dl>
+    A secret guard failed closed on the live checkout endpoint.
+  </figure>
 <form id="quiz">
-<label for="agent">1. Coding agent</label>
+<div class="row">
+<div><label for="agent">Coding agent</label>
 <select id="agent" required><option value="">Choose agent</option><option>Claude Code</option><option>Codex</option><option>Cursor</option><option>Other</option></select>
-<label for="failure">2. What slipped through?</label>
+</div>
+<div><label for="failure">What slipped through?</label>
 <select id="failure" required><option value="">Choose failure</option><option>Broken user flow</option><option>Wrong saved data</option><option>Regression</option><option>Deployment failure</option><option>Other / missed requirement</option></select>
-<label for="check">3. What checked it before acceptance?</label>
+</div></div>
+<label for="check">How did you verify the change?</label>
 <select id="check" required><option value="">Strongest check</option><option>Agent claim only</option><option>Human diff review</option><option>Unit tests / build</option><option>Manual flow replay</option><option>Automated flow test</option></select>
-<label for="freq">4. How often, and who pays for rework?</label>
-<div class="row"><select id="freq" required><option value="">Frequency</option><option>Once</option><option>Monthly</option><option>Weekly</option><option>Daily</option></select>
-<select id="payer" aria-label="Who pays" required><option value="">Who pays?</option><option>Solo</option><option>Team 2+</option><option>Client</option></select></div>
+<div class="row">
+<div><label for="freq">How often?</label><select id="freq" required><option value="">Frequency</option><option>Once</option><option>Monthly</option><option>Weekly</option><option>Daily</option></select>
+</div>
+<div><label for="payer">Who pays for rework?</label><select id="payer" required><option value="">Who pays?</option><option>Solo</option><option>Team 2+</option><option>Client</option></select></div>
+</div>
 <label for="note">Expected vs actual · optional</label>
-<input id="note" maxlength="160" placeholder="e.g. Paid $49, order shows $0">
-<small>Redact private details. Stays in your browser.</small>
+<input id="note" aria-describedby="privacy" maxlength="160" placeholder="e.g. Paid $49, order shows $0">
+<small id="privacy">Remove private details. Your note appears in the receipt but stays out of the result link.</small>
 <button type="submit">Score this failure &amp; generate receipt</button>
 <small>Need the verification kit directly? <button type="button" class="inline-cta" id="topKit">Jump to the 1-Flow Kit ($49 / ₹4,200)</button></small>
 </form>
-<section id="result" hidden tabindex="-1">
-<article><small>FALSE-DONE RISK</small><br><output id="score"></output> / 100
-<h2 id="band"></h2><small>Rule of thumb, not a probability. Checks add up to 50 points, frequency 30, failure type 20.</small>
+<section id="result" aria-labelledby="band" hidden tabindex="-1">
+<article>
+<div class="summary">
+  <div><div class="meta">FALSE-DONE RISK</div><h2 id="band"></h2></div>
+  <div><output id="score" aria-label="Risk score"></output> / 100</div>
+</div><small>Rule of thumb, not a probability. Checks add up to 50 points, frequency 30, failure type 20.</small>
 <h3 id="title"></h3><ol id="card"></ol><p id="local"></p>
-<strong>Cheapest next action</strong><p id="action"></p>
-<strong>Paste this in Slack or team chat</strong>
+<h3>What to check next</h3><p id="action"></p>
+<h3>Slack receipt</h3>
 <pre id="receiptBox" class="receipt-preview"></pre>
-<button id="copyReceipt">Copy Slack Failure Receipt</button>
-<button id="share" class="ghost">Copy result link only</button></article>
-<aside>
-<h2>Share the failure</h2>
+<button id="copyReceipt" aria-live="polite">Copy Slack Failure Receipt</button>
+<button id="share" aria-live="polite" class="ghost">Copy result link only</button></article>
+<details>
+<summary>Share a reply, contact Areeb or get the kit</summary>
 <p id="draft"></p><div id="links"></div>
-</aside>
+</details>
 </section>
 </div>
 
@@ -188,7 +243,8 @@ footer { border-top: 1px solid var(--rule); padding: 28px 24px 56px; font-size: 
 <label for="kitCurrency">Payment currency</label>
 <select id="kitCurrency"><option value="kit_1flow_usd">USD · $49</option><option value="kit_1flow_inr">INR · ₹4,200</option></select>
 <button type="button" id="kitBuy" disabled>Pay with Razorpay &amp; download ZIP</button>
-<p id="kitStatus" role="status" aria-live="polite">Payment opens in Razorpay Checkout.</p>
+<p id="kitStatus" role="status" aria-live="polite"></p>
+<small class="fallback">If checkout stays disabled, reload or email Areeb.</small>
 <button type="button" id="kitVerifyAgain" class="ghost" hidden>Check payment status</button>
 <small>Processed by Razorpay. Immediately after payment capture, your browser downloads a one-time private ZIP. No subscription, no account required. If anything interrupts your download, email Areeb at <a href="mailto:areebgoesfirst@gmail.com">areebgoesfirst@gmail.com</a> with your Razorpay payment ID.</small>
 </article>
@@ -267,24 +323,28 @@ function show(){
   `Check your own flow in 60s (no signup): ${shareUrl}`
  ].join('\n')
  $('receiptBox').textContent=latestReceipt
+ $('share').textContent='Copy result link only'
+ $('result').querySelector('details').open=false
  $('copyReceipt').textContent='Copy Slack Failure Receipt'
  const draft='False-Done '+score+'/100 · '+fields.map(x=>x.value).join(' / ')+'. How long did the last fix take, and who can approve a better check?'
  $('draft').textContent=draft
  const enc=encodeURIComponent(draft)
  $('links').innerHTML=''
- const kitButton=document.createElement('button');kitButton.type='button';kitButton.textContent='Choose currency · 1-Flow Kit';kitButton.onclick=()=>{$('kitCheckout').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});$('kitCurrency').focus()};$('links').append(kitButton)
+ const kitButton=document.createElement('button');kitButton.type='button';kitButton.className='ghost';kitButton.textContent='Choose currency · 1-Flow Kit';kitButton.onclick=()=>{$('kitCheckout').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});$('kitCurrency').focus()};$('links').append(kitButton)
  if(src==='x'){
   link('links',config.x_post_id?'Reply on X':'Post receipt on X','https://twitter.com/intent/tweet?text='+encodeURIComponent(latestReceipt)+(config.x_post_id?'&in_reply_to='+config.x_post_id:''),'ghost')
  }else{
   const b=document.createElement('button');b.className='ghost';b.textContent='Copy reply for original thread'
-  b.onclick=async()=>{if(await copyText(draft))b.textContent='Copied'}
+  b.onclick=async()=>{b.textContent=await copyText(draft)?'Copied':'Select the reply above to copy'}
   $('links').append(b)
   if(config.thread_url)link('links','Open thread',config.thread_url,'ghost')
  }
  if(config.x_user_id)link('links','DM Areeb on X','https://twitter.com/messages/compose?recipient_id='+config.x_user_id+'&text='+enc,'ghost')
  link('links','Email Areeb','mailto:'+config.reebu_email+'?subject=False-Done%20Check&body='+enc,'ghost')
  track('brief_generated')
- $('result').hidden=false;$('result').focus()
+ $('result').hidden=false
+ $('result').focus({preventScroll:true})
+ $('result').scrollIntoView({block:'start'})
 }
 $('copyReceipt').onclick=async()=>{
  if(!latestReceipt)return
@@ -294,7 +354,7 @@ $('copyReceipt').onclick=async()=>{
 }
 $('share').onclick=async()=>{
  const ok=await copyText(TOOL_URL+location.hash)
- $('share').textContent=ok?'Link copied':'Copy failed'
+ $('share').textContent=ok?'Link copied':'Copy the link from the address bar'
 }
 $('quiz').onsubmit=e=>{e.preventDefault();track('run_started');show()}
 if(/^#v1-[0-3][0-4][0-4][0-3][0-2]$/.test(location.hash)){

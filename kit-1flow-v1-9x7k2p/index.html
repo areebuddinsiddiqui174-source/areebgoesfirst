@@ -1,113 +1,18 @@
-<!doctype html><html lang="en"><meta charset="utf-8">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>1-Flow Verification Kit | Areeb Goes First</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;padding:24px 5% 60px;max-width:960px;background:#f6f7f2;color:#142f31;font:16px/1.55 system-ui;overflow-wrap:anywhere}
-header,article{display:flex;align-items:center;justify-content:space-between;gap:12px}
-header,strong{font:bold 12px monospace;letter-spacing:.08em;color:#126558}
-button,a{color:inherit;font:bold 14px system-ui}button{cursor:pointer;border:1px solid #bed3ca;background:white;border-radius:8px;padding:11px 15px}button:hover{background:#def7ec}
-h1,h2,h3{line-height:1.17;letter-spacing:-.03em}h1{font-size:clamp(38px,6vw,62px);margin:44px 0 10px}
-nav{display:flex;flex-wrap:wrap;gap:16px;margin:22px 0}nav a{padding:8px 0;text-underline-offset:5px}
-section,aside{margin-top:40px;border-top:2px solid;padding-top:20px}
-pre,aside{background:#123638;color:#f6fffa;border-radius:12px;padding:clamp(16px,3vw,28px)}
-pre{white-space:pre-wrap;font:14px/1.58 ui-monospace,monospace}
-label{display:flex;align-items:start;gap:12px;padding:12px 0;border-bottom:1px solid #d9ded7;cursor:pointer}
-input{flex:none;width:20px;height:20px;accent-color:#126558}h3{margin-top:30px}aside h2{margin-top:0}
-@media print{button,nav{display:none}body,pre,aside{color:black;background:white;padding:0;font-size:10pt}section{break-before:page;margin:0}#card{break-before:auto}article,label,aside,h3{break-inside:avoid}h3,article{break-after:avoid}}
-</style>
-<header>AREEB GOES FIRST<button onclick="window.print()">Print / Save as PDF</button></header>
-<h1>1-Flow Verification Kit</h1>
-Prove one workflow works on the first try, on replay, and when something fails.
-<nav><a href="#card">Acceptance card</a><a href="#audit">15-minute audit</a><a href="#prompts">Prompts &amp; gate</a><a href="#fixtures">Starter fixtures</a></nav>
-<section id="card"><strong>01 / DEFINE</strong><article><h2>1-Page Acceptance Card</h2><button onclick="copyBlock(this)">Copy</button></article><pre># 1-FLOW ACCEPTANCE CARD
-Flow Name: [e.g., Stripe Checkout -&gt; Plan Entitlement Unlock]
-Owner: [Name] | Environment: [Staging / Local Sandbox] | Date: [YYYY-MM-DD]
-
-1. SINGLE CRITICAL TRIGGER (1 Redacted Input Fixture)
-- Entry event / payload: [exact JSON, form submission, webhook, or PR diff]
-- Pre-condition state: [e.g., user exists, plan=free, inventory=1]
-
-2. EXPECTED OUTCOME (Exactly-Once Contract)
-- Primary side effect: [e.g., user.plan == &quot;pro&quot;, 1 HubSpot deal created, 1 Shiprocket order]
-- Observable proof: [DB row / API response / webhook 200 / GA4 receipt]
-- Forbidden side effects: [e.g., no duplicate rows, no double charge, no silent 200 on error]
-
-3. THREE MANDATORY TEST CASES (All 3 Must Run Independently)
-[ ] Case A — Happy Path: Valid fixture produces expected outcome once.
-[ ] Case B — Duplicate / Replay: Sending the exact same fixture twice yields 1 outcome (idempotent).
-[ ] Case C — Missing / Broken Input: Malformed payload or downstream 500 fails loudly and leaves clean state.
-
-4. RED -&gt; GREEN PROOF LOG (No Screenshots of &quot;Looks Good&quot;)
-- Command run: `[exact test command]`
-- RED proof (before fix / on old bug): [exit code + 1-line failure output]
-- GREEN proof (after fix): [exit code 0 + 3/3 cases passing]
-- Independent check confirmed (test did not mock away the real bug): [YES / NO]</pre>
-</section>
-<section id="audit"><strong>02 / TEST</strong><h2>15-Minute “First-30-Second Audit” Checklist</h2><h3><b>0:00–0:30 — First-30-Second Red-Flag Scan (Pass/Fail)</b></h3><label><input type="checkbox"><span><b>No "agent said done" trust:</b> Does your last merged PR or workflow have a runnable command that proves the real output (not just a summary)?</span></label>
-<label><input type="checkbox"><span><b>No mocked-away boundary:</b> Does at least one check hit the real staging/sandbox boundary (DB write, webhook handler, CRM API, or cart state)?</span></label>
-<label><input type="checkbox"><span><b>Duplicate check exists:</b> If the same webhook, form submit, or checkout fires twice, can you prove it only executes once?</span></label>
-<label><input type="checkbox"><span><b>Loud failure check exists:</b> If the downstream service times out or returns 4xx/5xx, does the flow alert/log instead of silently returning 200?<br /><i>(Any unchecked box = False-Done risk. Pick that single flow and run Minutes 1–15 below.)</i></span></label>
-<h3><b>0:30–5:00 — Isolate 1 Flow & Capture 1 Redacted Fixture</b></h3><label><input type="checkbox"><span>Pick the highest-cost single flow (payment unlock, lead→CRM handoff, order→fulfillment, inventory lock, or broken AI PR).</span></label>
-<label><input type="checkbox"><span>Copy one real failed (or high-risk) input into <code>fixtures/flow-input.json</code> with PII/secrets stripped.</span></label>
-<label><input type="checkbox"><span>Fill out Sections 1–2 of the <b>1-Page Acceptance Card</b> above.</span></label>
-<h3><b>5:00–10:00 — Generate & Run Independent RED Check</b></h3><label><input type="checkbox"><span>Run <b>Prompt A (Independent Verifier)</b> in Claude Code, Codex, or Cursor using ONLY the Acceptance Card + fixture (do not let the agent reuse its own implementation assertions).</span></label>
-<label><input type="checkbox"><span>Run the generated test against your current code.</span></label>
-<label><input type="checkbox"><span>Confirm <b>at least one test fails RED</b> on the real bug (if all pass immediately on a broken flow, the test is too weak — run <b>Prompt B</b>).</span></label>
-<h3><b>10:00–15:00 — Patch, Verify GREEN & Lock the Gate</b></h3><label><input type="checkbox"><span>Fix only what is needed to satisfy the 3 Acceptance Card cases (Happy Path, Duplicate/Replay, Failure State).</span></label>
-<label><input type="checkbox"><span>Re-run the exact verification command -> confirm <b>3/3 GREEN</b>.</span></label>
-<label><input type="checkbox"><span>Paste the command + RED/GREEN outputs into Section 4 of the Acceptance Card.</span></label>
-<label><input type="checkbox"><span>Add <b>Prompt C (False-Done PR Gate)</b> to your repo's <code>CLAUDE.md</code> / <code>.cursorrules</code> / <code>AGENTS.md</code> so no future AI task closes without proof.</span></label>
-</section><section id="prompts"><strong>03 / VERIFY</strong><h2>Claude Code / Codex / Cursor</h2><article><h2>Prompt A — Independent Verifier Generator (Claude Code / Codex / Cursor)</h2><button onclick="copyBlock(this)">Copy</button></article><pre>You are an independent acceptance verifier. Do NOT trust prior &quot;done&quot; summaries or existing unit tests that mock the core boundary.
-
-Read ONLY:
-1) My filled 1-Page Acceptance Card below.
-2) The target handler/entrypoint file path: [FILE_PATH].
-
-Write ONE standalone, runnable verification script/test file (`verify_[flow_name].test.*`) that tests exactly 3 cases against a real local/staging/sandbox boundary (no mocking away the state transition):
-1. Happy Path: exact fixture produces the exact expected side effect once.
-2. Duplicate / Replay: firing the exact same fixture twice produces at most 1 side effect (idempotency verified).
-3. Missing / Failed Downstream: malformed input or simulated downstream error fails loudly without corrupting state.
-
-Output:
-- The test file.
-- The single shell command to run it.
-- Do NOT edit production code yet. Run the command and report the raw RED output first.</pre>
-<article><h2>Prompt B — Duplicate & Partial-Failure Chaos Prompt (Catch Silent Handoff Bugs)</h2><button onclick="copyBlock(this)">Copy</button></article><pre>Audit `[FILE_PATH]` for False-Done failure modes on this single flow: [FLOW_NAME].
-Ignore style nits. List ONLY concrete runtime bugs where the code can report success while losing data, double-executing, or leaving half-written state:
-1. Webhook / form / checkout replay (same event ID or concurrent double-click).
-2. Partial failure (step 1 succeeds, step 2 throws or times out).
-3. Missing/null required fields that silently default instead of failing.
-4. Swallowed exceptions returning HTTP 200 or empty success.
-
-For the top 2 real bugs found, add failing test cases to `verify_[flow_name].test.*`, run the test command, and show the exact failing output.</pre>
-<article><h2>Prompt C — Permanent "False-Done" PR Gate (Drop into <code>CLAUDE.md</code>, <code>AGENTS.md</code>, or <code>.cursorrules</code>)</h2><button onclick="copyBlock(this)">Copy</button></article><pre>## Mandatory Done Gate (No Exceptions)
-Never mark a coding task, bugfix, or integration &quot;done&quot; based on code inspection alone.
-Before reporting completion, you MUST:
-1. Run an independent verification command covering: (a) happy path, (b) duplicate/retry input, and (c) error/missing input.
-2. Show the exact command executed and raw pass/fail output (exit code 0).
-3. If the task is a bugfix, prove the new test failed (RED) before the fix and passed (GREEN) after.
-If you cannot run the verification command in this environment, explicitly state &quot;UNVERIFIED&quot; and list the exact command the human must run.</pre>
-</section><section id="fixtures"><strong>04 / EXAMPLES</strong><h2>3 Starter Fixture Specs</h2><article><h2>Stripe / Payment -> Entitlement Unlock</h2><button onclick="copyBlock(this)">Copy</button></article><pre>Test payload <code>checkout.session.completed</code> (same <code>event.id</code> replayed 2x -> 1 entitlement row; missing <code>client_reference_id</code> -> 4xx + error log, no upgrade).</pre>
-<article><h2>Inquiry Form -> CRM / ClickUp Handoff</h2><button onclick="copyBlock(this)">Copy</button></article><pre>Test mobile form POST (same email + timestamp replayed 2x -> 1 CRM contact/deal with UTM source preserved; CRM 500 -> retry/queue + alert, never silent drop).</pre>
-<article><h2>Agent PR Done-Check</h2><button onclick="copyBlock(this)">Copy</button></article><pre>Test git diff against Acceptance Card (old failing input reproduces RED on <code>main</code>, passes GREEN on branch, zero skipped/weakened assertions).</pre>
-</section>
-<aside><h2>48-Hour Verification &amp; Repair Sprint</h2>
-Upgrade within 7 days and receive the full $49 kit price as credit toward the $1,000 sprint. <b>You pay $951.</b>
-<p>Contact <a href="mailto:areebgoesfirst@gmail.com">areebgoesfirst@gmail.com</a> or @areebgoesfirst.</p></aside>
-<script>
-async function copyBlock(button){
- const block=button.parentElement.nextElementSibling
- try{await navigator.clipboard.writeText(block.textContent);button.textContent='Copied'}
- catch{
- const range=document.createRange()
- range.selectNodeContents(block)
- const selection=getSelection()
- selection.removeAllRanges()
- selection.addRange(range)
- button.textContent='Copy manually'
- if(document.execCommand('copy'))button.textContent='Copied'
- }
- setTimeout(()=>button.textContent='Copy',2500)
-}
-</script></html>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:40rem;margin:12vh auto;padding:0 1.5rem;background:#f6f7f2;color:#142f31}a{color:#126558}</style>
+</head>
+<body>
+<main data-kit-retired="true">
+<h1>This legacy kit page has moved.</h1>
+<p>New kit delivery is handled through verified checkout, not a static link.</p>
+<p><strong>Already purchased?</strong> Keep your original payment receipt and contact the original purchase support channel for help; do not pay again.</p>
+<p><a href="../false-done-check/#kitCheckout">Return to 1-Flow Kit checkout</a></p>
+</main>
+</body>
+</html>

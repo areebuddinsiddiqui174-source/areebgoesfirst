@@ -1,5 +1,7 @@
 # Private delivery candidate — review only, not deployed
 
+For the later Test-only deployment harness and legacy-route migration candidate, read [README.test-deploy.md](README.test-deploy.md). The existing deployed site remains untouched.
+
 This isolated candidate supersedes the original static delivery redirect only if Areeb approves the private-storage migration. It leaves the original checkout package and live site untouched.
 
 - Server creates exact USD/INR orders only when the fixed private kit object exists. A provider-reported captured payment alone does not authorize delivery: the HMAC-authenticated captured webhook must have been received for that exact payment and order.

@@ -1,0 +1,33 @@
+name = "agf-razorpay-checkout-test"
+main = "src/worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ENV = "production"
+PAYMENT_MODE = "test"
+
+[[durable_objects.bindings]]
+name = "ORDERS"
+class_name = "OrderLedger"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["OrderLedger"]
+
+# Per Cloudflare colo; defense in depth, not an account-wide quota.
+[[ratelimits]]
+name = "ORDER_LIMIT"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
+[[ratelimits]]
+name = "VERIFY_LIMIT"
+namespace_id = "1002"
+simple = { limit = 30, period = 60 }
+
+# Private Test Mode bucket only; no r2.dev or custom domain.
+# Create and populate only after owner approves the storage migration.
+[[r2_buckets]]
+binding = "PAID_KIT"
+bucket_name = "agf-verification-kit-test-private"

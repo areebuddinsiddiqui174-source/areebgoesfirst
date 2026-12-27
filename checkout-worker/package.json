@@ -1,0 +1,13 @@
+{
+  "name": "agf-razorpay-checkout",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "dry-run": "wrangler deploy --dry-run --outdir /tmp/agf-worker-dry-run"
+  },
+  "devDependencies": {
+    "miniflare": "5.20261217.1",
+    "wrangler": "4.177.0"
+  }
+}

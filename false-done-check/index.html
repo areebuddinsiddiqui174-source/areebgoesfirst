@@ -2,7 +2,7 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>False-Done Check</title>
 <style>
-*{box-sizing:border-box}body{background:#f5f4ee;color:#142f2a;font:17px/1.45 system-ui;margin:0 auto;padding:24px 16px;max-width:620px}
+[hidden]{display:none!important}*{box-sizing:border-box}body{background:#f5f4ee;color:#142f2a;font:17px/1.45 system-ui;margin:0 auto;padding:24px 16px;max-width:620px}
 h1,h2{letter-spacing:-.04em;line-height:1.12;margin:12px 0}small,strong{color:#126454}label{display:block;font-weight:600;margin:15px 0 4px}
 select,input,button,a{display:block;width:100%;padding:12px;border:1px solid #aac0b8;background:white;border-radius:9px;color:inherit;font:inherit;margin:5px 0}
 button,a{background:#105847;color:white;text-align:center;text-decoration:none;cursor:pointer;margin-top:14px;font-weight:600}
@@ -32,8 +32,18 @@ article,aside{background:white;border-radius:16px;padding:18px;margin:16px 0}asi
 <input id="note" maxlength="160" placeholder="e.g. Agent said checkout passed, but orders saved with $0">
 <small>Redact private details. Stays in your browser.</small>
 <button>Get my risk score &amp; Slack receipt →</button>
-<small>Already got burned today? <a class="inline-cta" id="topKit" href="https://rzp.io/rzp/1-flow-verification-kit">Skip to the $49 (₹4,200 INR) 1-Flow Kit →</a></small>
+<small>Already got burned today? <button type="button" class="inline-cta" id="topKit">Skip to the $49 (₹4,200 INR) 1-Flow Kit →</button></small>
 </form>
+<article id="kitCheckout">
+<h2>1-Flow Verification Kit</h2>
+<p>Choose your currency. Secure payment opens in Razorpay Checkout.</p>
+<label for="kitCurrency">Payment currency</label>
+<select id="kitCurrency"><option value="kit_1flow_usd">USD · $49</option><option value="kit_1flow_inr">INR · ₹4,200</option></select>
+<button type="button" id="kitBuy" disabled>Pay securely →</button>
+<p id="kitStatus" role="status" aria-live="polite">Checkout is not yet enabled.</p>
+<button type="button" id="kitVerifyAgain" class="ghost" hidden>Check payment status</button>
+<small>Need help? <a class="inline-cta" href="mailto:areebgoesfirst@gmail.com?subject=Kit%20checkout%20support">Contact Areeb</a>.</small>
+</article>
 <section id="result" hidden tabindex="-1">
 <article><small>02 / 02 · FALSE-DONE RISK</small><br><output id="score"></output> / 100
 <h2 id="band"></h2><small>Rule of thumb, not a probability. Checks add up to 50 points, frequency 30, failure type 20.</small>
@@ -47,7 +57,7 @@ article,aside{background:white;border-radius:16px;padding:18px;margin:16px 0}asi
 <p>Don't wait for the next broken deploy. Drop in the 1-Flow Verification Kit ($49 / ₹4,200 INR) to catch this exact miss before merge — or send your receipt to Areeb.</p>
 <p id="draft"></p><div id="links"></div></aside>
 </section></main>
-<script>const config={reebu_email:"areebgoesfirst@gmail.com",x_user_id:"2135798827944996864",self_serve_offer_url:"https://rzp.io/rzp/1-flow-verification-kit"}</script>
+<script>const config={reebu_email:"areebgoesfirst@gmail.com",x_user_id:"2135798827944996864"}</script>
 <script>
 const $=id=>document.getElementById(id), q=new URLSearchParams(location.search)
 const TOOL_URL='https://areebuddinsiddiqui174-source.github.io/areebgoesfirst/false-done-check/'
@@ -85,7 +95,7 @@ const flows=[
  ['Deploy the built artifact to clean staging.','Check the version and complete one real request.'],
  ['Turn the missed requirement into one concrete example.','Compare the observed output with the agreed result.']]
 $('quiz').onfocusin=e=>{if(e.target.matches('input,select'))track('input_focused')}
-$('topKit').onclick=()=>track('cta_clicked')
+$('topKit').onclick=()=>{track('cta_clicked');$('kitCheckout').scrollIntoView({behavior:'smooth'});$('kitCurrency').focus()}
 $('result').onclick=e=>{if(e.target.closest('a,button'))track('cta_clicked')}
 $('quiz').oninput=()=>{$('result').hidden=true;history.replaceState(null,'',location.pathname+location.search)}
 function link(parent,label,url,cls){
@@ -125,7 +135,7 @@ function show(){
  $('draft').textContent=draft
  const enc=encodeURIComponent(draft)
  $('links').innerHTML=''
- link('links','Fix this in 3 min · 1-Flow Kit ($49 / ₹4,200 INR)',config.self_serve_offer_url)
+ const kitButton=document.createElement('button');kitButton.type='button';kitButton.textContent='Choose currency · 1-Flow Kit';kitButton.onclick=()=>{$('kitCheckout').scrollIntoView({behavior:'smooth'});$('kitCurrency').focus()};$('links').append(kitButton)
  if(src==='x'){
   link('links',config.x_post_id?'Reply on X':'Post receipt on X','https://twitter.com/intent/tweet?text='+encodeURIComponent(latestReceipt)+(config.x_post_id?'&in_reply_to='+config.x_post_id:''),'ghost')
  }else{
@@ -153,4 +163,7 @@ $('quiz').onsubmit=e=>{e.preventDefault();track('run_started');show()}
 if(/^#v1-[0-3][0-4][0-4][0-3][0-2]$/.test(location.hash)){
  fields.forEach((el,i)=>el.selectedIndex=Number(location.hash[i+4])+1);show()
 }
-</script></html>
+</script>
+<script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+<script type="module" src="./checkout.mjs"></script>
+</html>

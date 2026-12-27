@@ -1,23 +1,148 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>False-Done Check</title>
+<meta name="description" content="Score a coding agent failure and generate a plain-text receipt with checks for your team to run before merging.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Serif&amp;family=Manrope:wght@400;500;600&amp;display=swap">
 <style>
-[hidden]{display:none!important}*{box-sizing:border-box}body{background:#f5f4ee;color:#142f2a;font:17px/1.45 system-ui;margin:0 auto;padding:24px 16px;max-width:620px}
-h1,h2{letter-spacing:-.04em;line-height:1.12;margin:12px 0}small,strong{color:#126454}label{display:block;font-weight:600;margin:15px 0 4px}
-select,input,button,a{display:block;width:100%;padding:12px;border:1px solid #aac0b8;background:white;border-radius:9px;color:inherit;font:inherit;margin:5px 0}
-button,a{background:#105847;color:white;text-align:center;text-decoration:none;cursor:pointer;margin-top:14px;font-weight:600}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}select{min-width:0}
-article,aside{background:white;border-radius:16px;padding:18px;margin:16px 0}aside{background:#def1e6}output{font:bold 44px system-ui}li{margin-bottom:9px}p{overflow-wrap:anywhere}
-.sub{margin:8px 0 14px;color:#27453e}
-.ghost{background:white;color:#105847;border:1.5px solid #105847}
-.inline-cta{display:inline;width:auto;padding:0;border:0;background:none;color:#126454;text-decoration:underline;margin:0;font-weight:600}
-.receipt-preview{background:#f5f4ee;border:1px solid #cddbd5;border-radius:10px;padding:12px;font:13.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;margin:12px 0 6px}
+:root {
+  --paper: #F5EFE4;
+  --surface: #FBF8F2;
+  --ink: #171411;
+  --muted: #5C544B;
+  --rule: #D6CCBC;
+  --rule-strong: #171411;
+  --accent: #8F341E;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 15.5px/1.6 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-wrap: anywhere;
+}
+header, main, footer { max-width: 1080px; margin: 0 auto }
+header, nav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 22px }
+header {
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--rule);
+  font: 500 12px/1.6 var(--mono);
+  letter-spacing: .08em;
+}
+nav { font: 500 13px/2 'Manrope', sans-serif; letter-spacing: normal }
+nav a { text-decoration: none }
+a, .inline-cta { color: inherit; text-underline-offset: 3px }
+a:hover, .inline-cta:hover { color: var(--accent); text-decoration: underline }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, .9fr);
+  gap: clamp(32px, 4vw, 56px);
+  padding: clamp(32px, 5vw, 56px) 24px 72px;
+  align-items: start;
+}
+.kicker, .meta, #kitStatus { font: 400 12px/1.5 var(--mono); color: var(--muted) }
+.kicker { color: var(--accent); letter-spacing: .08em; font-weight: 500 }
+h1, h2 {
+  font: 400 30px/1.06 'Instrument Serif', Georgia, serif;
+  letter-spacing: -.02em;
+  margin: 10px 0 16px;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(2.3rem, 4.4vw, 3.4rem); margin-top: 14px }
+h3 { font-size: 1em; margin: 18px 0 8px }
+strong, h3 { font-weight: 600 }
+.sub, small, footer { color: var(--muted) }
+.example {
+  margin: 22px 0 26px;
+  padding: 14px 16px;
+  background: #EFE7D8;
+  border-left: 2px solid var(--accent);
+  font: 400 12.5px/1.6 var(--mono);
+}
+label { display: block; margin: 18px 0 6px; font-size: 13px; font-weight: 600 }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+select, input {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid #C5B9A6;
+  border-radius: 3px;
+  padding: 12px 14px;
+  font: 500 15px/1.4 'Manrope', sans-serif;
+}
+select {
+  cursor: pointer;
+  padding-right: 38px;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23171411' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 14px center;
+}
+select:invalid, input::placeholder { color: var(--muted) }
+select:hover, input:hover { border-color: var(--ink) }
+select:focus, input:focus { border-color: var(--accent); outline: 2px solid #8F341E44; outline-offset: 0 }
+small { display: block; font-size: 12.5px; margin-top: 8px }
+button:not(.inline-cta), a.ghost {
+  width: 100%;
+  padding: 14px 20px;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  font: 600 15px/1.4 'Manrope', sans-serif;
+  text-align: center; text-wrap: balance;
+  text-decoration: none;
+  background: var(--ink);
+  color: var(--paper);
+  margin-top: 12px;
+  cursor: pointer;
+}
+button.ghost:not(.inline-cta), a.ghost { background: transparent; color: var(--ink) }
+a.ghost { display: block }
+button:not(.inline-cta):enabled:hover, a.ghost:hover { background: var(--muted); color: var(--surface) }
+button:enabled:active, a:active { opacity: .76 }
+button:not(.inline-cta):disabled { opacity: .65; cursor: wait }
+.inline-cta { background: none; padding: 0; border: 0; font: inherit; cursor: pointer; text-decoration: underline }
+#kitCheckout, #result { padding: 26px; background: var(--surface); border-radius: 3px; border: 1px solid var(--rule) }
+#kitCheckout { position: sticky; top: 28px; border-color: var(--rule-strong); scroll-margin-top: 28px }
+.price { font: 500 15px/1.5 var(--mono); border-block: 1px solid var(--rule); padding: 12px 0 }
+ul, ol { padding-left: 19px; margin: 8px 0 22px }
+ul { font-size: 14px }
+li + li { margin-top: 8px }
+#kitStatus { margin: 12px 0 }
+#kitCheckout small, aside { border-top: 1px solid var(--rule); margin-top: 18px; padding-top: 16px }
+#result { margin-top: 32px; scroll-margin: 24px }
+#score { display: inline-block; background: var(--ink); color: var(--surface); font: 500 22px var(--mono); padding: 4px 10px; margin-top: 10px }
+#receiptBox { white-space: pre-wrap; font: 400 13px/1.6 var(--mono); padding: 16px; background: var(--paper); border: 1px solid var(--rule) }
+footer { border-top: 1px solid var(--rule); padding: 28px 24px 56px; font-size: 14px }
+@media (max-width: 899px) {
+  main { grid-template-columns: minmax(0, 1fr); max-width: 680px }
+  #kitCheckout { position: static }
+}
+@media (max-width: 540px) {
+  header > div { text-wrap: balance }
+  nav { gap: 0 16px }
+  .row { grid-template-columns: 1fr }
+  #result { padding: 16px }
+}
 </style>
+<body>
+<header>
+  <div>AREEB UDDIN SIDDIQUI · AREEB GOES FIRST</div>
+  <nav>
+    <a href="https://areebuddinsiddiqui.com">areebuddinsiddiqui.com</a>
+    <a href="https://github.com/areebuddinsiddiqui174-source/areebgoesfirst">GitHub</a>
+    <a href="mailto:areebgoesfirst@gmail.com">areebgoesfirst@gmail.com</a>
+  </nav>
+</header>
 <main>
-<small>01 / 02 · 60-second check · No signup</small>
-<p><strong>Series A–C CTOs · Verification Sprint · $10K–$25K</strong><br>Pick one release-critical flow. We reproduce failures, add automated checks and hand your team a repeatable release gate. <a class="inline-cta" href="mailto:areebgoesfirst@gmail.com?subject=Verification%20Sprint&body=Our%20critical%20flow%20is%20">Scope a sprint with Areeb →</a></p>
-<h1>Your AI agent said “done.” Did it actually work?</h1>
-<p class="sub">Stop shipping bugs your agent swore were fixed. Score your risk in 60 seconds, copy a Slack receipt for your team, or grab the $49 (₹4,200 INR) 1-Flow Kit and stop the next miss in 3 minutes.</p>
+<div>
+  <div class="kicker">FALSE-DONE DIAGNOSTIC</div>
+  <h1>Your coding agent said "done." Check whether it actually verified the flow.</h1>
+  <p class="sub">Built by Areeb Uddin Siddiqui after watching autonomous coding agents report green builds while real checkout, auth, and webhook paths were still broken. Score one failure in under a minute and generate a plain-text receipt your team can paste into Slack.</p>
+  <p class="example">Example from our own ops: 82/82 unit tests passed while the live checkout endpoint returned HTTP 502 because a secret guard failed closed.</p>
 <form id="quiz">
 <label for="agent">1. Coding agent</label>
 <select id="agent" required><option value="">Choose agent</option><option>Claude Code</option><option>Codex</option><option>Cursor</option><option>Other</option></select>
@@ -29,23 +154,13 @@ article,aside{background:white;border-radius:16px;padding:18px;margin:16px 0}asi
 <div class="row"><select id="freq" required><option value="">Frequency</option><option>Once</option><option>Monthly</option><option>Weekly</option><option>Daily</option></select>
 <select id="payer" aria-label="Who pays" required><option value="">Who pays?</option><option>Solo</option><option>Team 2+</option><option>Client</option></select></div>
 <label for="note">Expected vs actual · optional</label>
-<input id="note" maxlength="160" placeholder="e.g. Agent said checkout passed, but orders saved with $0">
+<input id="note" maxlength="160" placeholder="e.g. Paid $49, order shows $0">
 <small>Redact private details. Stays in your browser.</small>
-<button>Get my risk score &amp; Slack receipt →</button>
-<small>Already got burned today? <button type="button" class="inline-cta" id="topKit">Skip to the $49 (₹4,200 INR) 1-Flow Kit →</button></small>
+<button type="submit">Score this failure &amp; generate receipt</button>
+<small>Need the verification kit directly? <button type="button" class="inline-cta" id="topKit">Jump to the 1-Flow Kit ($49 / ₹4,200)</button></small>
 </form>
-<article id="kitCheckout">
-<h2>1-Flow Verification Kit</h2>
-<p>Choose your currency. Secure payment opens in Razorpay Checkout.</p>
-<label for="kitCurrency">Payment currency</label>
-<select id="kitCurrency"><option value="kit_1flow_usd">USD · $49</option><option value="kit_1flow_inr">INR · ₹4,200</option></select>
-<button type="button" id="kitBuy" disabled>Pay securely →</button>
-<p id="kitStatus" role="status" aria-live="polite">Checkout is not yet enabled.</p>
-<button type="button" id="kitVerifyAgain" class="ghost" hidden>Check payment status</button>
-<small>Need help? <a class="inline-cta" href="mailto:areebgoesfirst@gmail.com?subject=Kit%20checkout%20support">Contact Areeb</a>.</small>
-</article>
 <section id="result" hidden tabindex="-1">
-<article><small>02 / 02 · FALSE-DONE RISK</small><br><output id="score"></output> / 100
+<article><small>FALSE-DONE RISK</small><br><output id="score"></output> / 100
 <h2 id="band"></h2><small>Rule of thumb, not a probability. Checks add up to 50 points, frequency 30, failure type 20.</small>
 <h3 id="title"></h3><ol id="card"></ol><p id="local"></p>
 <strong>Cheapest next action</strong><p id="action"></p>
@@ -53,10 +168,32 @@ article,aside{background:white;border-radius:16px;padding:18px;margin:16px 0}asi
 <pre id="receiptBox" class="receipt-preview"></pre>
 <button id="copyReceipt">Copy Slack Failure Receipt</button>
 <button id="share" class="ghost">Copy result link only</button></article>
-<aside><h2>Stop the next false-done in 3 minutes</h2>
-<p>Don't wait for the next broken deploy. Drop in the 1-Flow Verification Kit ($49 / ₹4,200 INR) to catch this exact miss before merge — or send your receipt to Areeb.</p>
-<p id="draft"></p><div id="links"></div></aside>
-</section></main>
+<aside>
+<h2>Share the failure</h2>
+<p id="draft"></p><div id="links"></div>
+</aside>
+</section>
+</div>
+
+<article id="kitCheckout">
+  <div class="meta">PRIVATE DOWNLOAD · ONE-TIME PAYMENT</div>
+  <h2>1-Flow Verification Kit</h2>
+  <p class="price">$49 USD &nbsp;/&nbsp; ₹4,200 INR</p>
+  <h3>What's inside the ZIP</h3>
+  <ul>
+    <li>Single-flow release gate checklist &amp; pre-ship acceptance rubric</li>
+    <li>Copy-paste Slack failure receipt template for engineering teams</li>
+    <li>Concrete verification prompts for Claude Code, Codex, and Cursor</li>
+  </ul>
+<label for="kitCurrency">Payment currency</label>
+<select id="kitCurrency"><option value="kit_1flow_usd">USD · $49</option><option value="kit_1flow_inr">INR · ₹4,200</option></select>
+<button type="button" id="kitBuy" disabled>Pay with Razorpay &amp; download ZIP</button>
+<p id="kitStatus" role="status" aria-live="polite">Payment opens in Razorpay Checkout.</p>
+<button type="button" id="kitVerifyAgain" class="ghost" hidden>Check payment status</button>
+<small>Processed by Razorpay. Immediately after payment capture, your browser downloads a one-time private ZIP. No subscription, no account required. If anything interrupts your download, email Areeb at <a href="mailto:areebgoesfirst@gmail.com">areebgoesfirst@gmail.com</a> with your Razorpay payment ID.</small>
+</article>
+</main>
+<footer>Running a Series A–C team and want one release-critical flow audited and locked down with your engineers? Write directly to Areeb at <a href="mailto:areebgoesfirst@gmail.com">areebgoesfirst@gmail.com</a>.</footer>
 <script>const config={reebu_email:"areebgoesfirst@gmail.com",x_user_id:"2135798827944996864"}</script>
 <script>
 const $=id=>document.getElementById(id), q=new URLSearchParams(location.search)
@@ -95,7 +232,7 @@ const flows=[
  ['Deploy the built artifact to clean staging.','Check the version and complete one real request.'],
  ['Turn the missed requirement into one concrete example.','Compare the observed output with the agreed result.']]
 $('quiz').onfocusin=e=>{if(e.target.matches('input,select'))track('input_focused')}
-$('topKit').onclick=()=>{track('cta_clicked');$('kitCheckout').scrollIntoView({behavior:'smooth'});$('kitCurrency').focus()}
+$('topKit').onclick=()=>{track('cta_clicked');$('kitCheckout').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});$('kitCurrency').focus()}
 $('result').onclick=e=>{if(e.target.closest('a,button'))track('cta_clicked')}
 $('quiz').oninput=()=>{$('result').hidden=true;history.replaceState(null,'',location.pathname+location.search)}
 function link(parent,label,url,cls){
@@ -135,7 +272,7 @@ function show(){
  $('draft').textContent=draft
  const enc=encodeURIComponent(draft)
  $('links').innerHTML=''
- const kitButton=document.createElement('button');kitButton.type='button';kitButton.textContent='Choose currency · 1-Flow Kit';kitButton.onclick=()=>{$('kitCheckout').scrollIntoView({behavior:'smooth'});$('kitCurrency').focus()};$('links').append(kitButton)
+ const kitButton=document.createElement('button');kitButton.type='button';kitButton.textContent='Choose currency · 1-Flow Kit';kitButton.onclick=()=>{$('kitCheckout').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});$('kitCurrency').focus()};$('links').append(kitButton)
  if(src==='x'){
   link('links',config.x_post_id?'Reply on X':'Post receipt on X','https://twitter.com/intent/tweet?text='+encodeURIComponent(latestReceipt)+(config.x_post_id?'&in_reply_to='+config.x_post_id:''),'ghost')
  }else{
@@ -166,4 +303,5 @@ if(/^#v1-[0-3][0-4][0-4][0-3][0-2]$/.test(location.hash)){
 </script>
 <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
 <script type="module" src="./checkout.mjs"></script>
+</body>
 </html>
